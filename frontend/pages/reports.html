@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Team Reports - CRM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .report-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #6366f1;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+
+        .report-name {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+
+        .report-date {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .report-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .metric-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #6366f1;
+        }
+
+        .metric-name {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .filters-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .date-range {
+            display: flex;
+            gap: 0.5rem;
+            align-items: end;
+        }
+
+        .date-range input {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Navigation Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>CRM Hub</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="leads.html">Leads</a></li>
+                <li><a href="reports.html" class="active">Reports</a></li>
+                <li><a href="#settings">Settings</a></li>
+            </ul>
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7);">
+                <p id="userInfo" style="font-size: 0.9rem; margin-bottom: 1rem;">Loading...</p>
+                <button class="btn btn-secondary" onclick="logout()" style="width: 100%; text-align: center;">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1>📊 Sales Team Reports</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="generateReportBtn">Generate Report</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filters-group">
+                    <div class="filter-group">
+                        <label>Filter by Team Member:</label>
+                        <select id="teamMemberFilter" style="padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            <option value="">All Team Members</option>
+                        </select>
+                    </div>
+                    <div class="date-range">
+                        <label>Date Range:</label>
+                        <input type="date" id="startDate" value="">
+                        <span>to</span>
+                        <input type="date" id="endDate" value="">
+                        <button class="btn btn-primary" onclick="filterReports()">Filter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">👥</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Total Team Members</p>
+                        <h3 class="metric-value" id="totalTeamMembers">0</h3>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #10b981, #059669);">💰</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Total Closed Deals</p>
+                        <h3 class="metric-value" id="totalClosedDeals">$0</h3>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">📈</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Avg Conversion Rate</p>
+                        <h3 class="metric-value" id="avgConversionRate">0%</h3>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">🏆</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Top Performer</p>
+                        <h3 class="metric-value" id="topPerformer">-</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Table -->
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>Team Performance Reports</h2>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="leads-table">
+                        <thead>
+                            <tr>
+                                <th>Team Member</th>
+                                <th>Date</th>
+                                <th>Total Leads</th>
+                                <th>New</th>
+                                <th>Qualified</th>
+                                <th>Closed</th>
+                                <th>Deal Value</th>
+                                <th>Conversion %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <tr class="empty-state">
+                                <td colspan="8">Loading reports...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Top Performers -->
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>🏆 Top Performers (Today)</h2>
+                </div>
+
+                <div class="reports-grid" id="topPerformersGrid">
+                    <p class="empty-state">Loading...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Generate Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Generate Daily Report</h2>
+                <span class="close-btn" id="closeReportModal">&times;</span>
+            </div>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label for="reportRemarks">Today's Remarks (Optional)</label>
+                    <textarea id="reportRemarks" rows="4" placeholder="Add any notes or remarks..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelReportBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // Check authentication
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!authToken) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            updateUserInfo();
+            loadReports();
+            setupEventListeners();
+        });
+
+        function updateUserInfo() {
+            const userInfo = document.getElementById('userInfo');
+            if (currentUser) {
+                userInfo.textContent = `${currentUser.firstName} ${currentUser.lastName}\n${currentUser.role}`;
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('generateReportBtn').addEventListener('click', openReportModal);
+            document.getElementById('closeReportModal').addEventListener('click', closeReportModal);
+            document.getElementById('cancelReportBtn').addEventListener('click', closeReportModal);
+            document.getElementById('reportForm').addEventListener('submit', submitReport);
+        }
+
+        function openReportModal() {
+            document.getElementById('reportModal').classList.add('active');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+            document.getElementById('reportForm').reset();
+        }
+
+        async function submitReport(e) {
+            e.preventDefault();
+            const remarks = document.getElementById('reportRemarks').value;
+
+            try {
+                const response = await fetch(`${API_URL}/reports/generate/${currentUser.id}?remarks=${encodeURIComponent(remarks)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Report generated successfully!');
+                    closeReportModal();
+                    loadReports();
+                } else {
+                    alert('Failed to generate report');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error generating report');
+            }
+        }
+
+        async function loadReports() {
+            try {
+                // Load today's reports
+                const response = await fetch(`${API_URL}/reports/today`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load reports');
+
+                const reports = await response.json();
+                displayReports(reports);
+                updateSummaryStats(reports);
+
+                // Load top performers
+                loadTopPerformers();
+                loadTeamMembers();
+
+            } catch (error) {
+                console.error('Error loading reports:', error);
+                document.getElementById('reportsTableBody').innerHTML = 
+                    '<tr class="empty-state"><td colspan="8">Error loading reports</td></tr>';
+            }
+        }
+
+        function displayReports(reports) {
+            const tbody = document.getElementById('reportsTableBody');
+
+            if (!reports || reports.length === 0) {
+                tbody.innerHTML = '<tr class="empty-state"><td colspan="8">No reports available</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = reports.map(report => `
+                <tr>
+                    <td>${report.salesPerson.firstName} ${report.salesPerson.lastName}</td>
+                    <td>${report.reportDate}</td>
+                    <td>${report.totalLeads}</td>
+                    <td><span class="status-badge status-new">${report.newLeads}</span></td>
+                    <td><span class="status-badge status-qualified">${report.qualifiedLeads}</span></td>
+                    <td><span class="status-badge status-closed">${report.closedLeads}</span></td>
+                    <td>$${report.closedDealValue.toFixed(2)}</td>
+                    <td>${report.conversionRate.toFixed(2)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateSummaryStats(reports) {
+            if (!reports || reports.length === 0) return;
+
+            const totalClosed = reports.reduce((sum, r) => sum + r.closedDealValue, 0);
+            const avgConversion = reports.reduce((sum, r) => sum + r.conversionRate, 0) / reports.length;
+
+            document.getElementById('totalTeamMembers').textContent = reports.length;
+            document.getElementById('totalClosedDeals').textContent = `$${totalClosed.toFixed(2)}`;
+            document.getElementById('avgConversionRate').textContent = avgConversion.toFixed(1) + '%';
+        }
+
+        async function loadTopPerformers() {
+            try {
+                const response = await fetch(`${API_URL}/reports/top-performers`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load top performers');
+
+                const performers = await response.json();
+                displayTopPerformers(performers);
+
+            } catch (error) {
+                console.error('Error loading top performers:', error);
+            }
+        }
+
+        function displayTopPerformers(performers) {
+            const grid = document.getElementById('topPerformersGrid');
+
+            if (!performers || performers.length === 0) {
+                grid.innerHTML = '<p class="empty-state">No data available</p>';
+                if (performers.length > 0) {
+                    document.getElementById('topPerformer').textContent = 
+                        `${performers[0].salesPerson.firstName} ${performers[0].salesPerson.lastName}`;
+                }
+                return;
+            }
+
+            if (performers.length > 0) {
+                document.getElementById('topPerformer').textContent = 
+                    `${performers[0].salesPerson.firstName} ${performers[0].salesPerson.lastName}`;
+            }
+
+            grid.innerHTML = performers.map((p, idx) => `
+                <div class="report-card">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <span style="font-size: 1.5rem; margin-right: 0.5rem;">
+                            ${idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}
+                        </span>
+                        <div class="report-name">${p.salesPerson.firstName} ${p.salesPerson.lastName}</div>
+                        <div class="report-date">${p.reportDate}</div>
+                    </div>
+                    <div class="report-metrics">
+                        <div class="metric-item">
+                            <div class="metric-number">${p.closedLeads}</div>
+                            <div class="metric-name">Closed</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-number">$${(p.closedDealValue / 1000).toFixed(0)}K</div>
+                            <div class="metric-name">Value</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-number">${p.totalLeads}</div>
+                            <div class="metric-name">Total</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-number">${p.conversionRate.toFixed(1)}%</div>
+                            <div class="metric-name">Conv.</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadTeamMembers() {
+            const select = document.getElementById('teamMemberFilter');
+            select.innerHTML = '<option value="">All Team Members</option>';
+            // In a real app, you'd load this from the API
+        }
+
+        function filterReports() {
+            // Implement filtering logic
+            loadReports();
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('refreshToken');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html';
+        }
+    </script>
+</body>
+</html>

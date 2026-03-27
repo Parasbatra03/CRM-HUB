@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM System - Professional Lead Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .splash-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .splash-content {
+            max-width: 600px;
+            animation: slideUp 0.8s ease;
+        }
+
+        .splash-logo {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            animation: bounce 1s ease infinite 0.2s;
+        }
+
+        .splash-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .splash-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            line-height: 1.8;
+        }
+
+        .splash-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+            text-align: left;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            border: none;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .footer-text {
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">💼</div>
+            <h1>CRM Hub</h1>
+            <p>Professional Lead Management System</p>
+            <p style="font-size: 1rem; opacity: 0.9;">Streamline your sales process and manage leads efficiently</p>
+
+            <div class="splash-features">
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Dashboard</h3>
+                    <p style="font-size: 0.9rem;">Real-time analytics</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">👥</div>
+                    <h3>Lead Mgmt</h3>
+                    <p style="font-size: 0.9rem;">Organize contacts</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📈</div>
+                    <h3>Tracking</h3>
+                    <p style="font-size: 0.9rem;">Monitor progress</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Secure</h3>
+                    <p style="font-size: 0.9rem;">Data protected</p>
+                </div>
+            </div>
+
+            <button class="cta-button" onclick="window.location.href='pages/dashboard.html'">
+                Launch Dashboard →
+            </button>
+
+            <div class="footer-text">
+                <p>Ready to transform your sales workflow?</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

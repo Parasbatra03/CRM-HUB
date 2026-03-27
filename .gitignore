@@ -1,0 +1,91 @@
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+
+# Java & Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+.classpath
+.project
+.settings/
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+releases/
+
+# Spring Boot
+application-*.properties
+application-*.yml
+.env
+.env.local
+
+# Database
+*.db
+*.h2.db
+*.sqlite
+*.sqlite3
+
+# Node & npm (if applicable)
+node_modules/
+package-lock.json
+npm-debug.log
+yarn-error.log
+
+# Python (if applicable)
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+
+# Build & dist
+build/
+dist/
+out/
+
+# Compiled files
+*.o
+*.so
+*.dylib
+
+# Logs
+*.log
+logs/
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# OS-specific files
+.DS_Store
+.AppleDouble
+.LSOverride
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Dependencies
+/node_modules
+/package-lock.json

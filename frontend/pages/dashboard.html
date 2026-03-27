@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Dashboard - Lead Management</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Navigation Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>CRM Hub</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="leads.html">Leads</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="#settings">Settings</a></li>
+            </ul>
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.7);">
+                <p id="userInfo" style="font-size: 0.9rem; margin-bottom: 1rem;">Loading...</p>
+                <button class="btn btn-secondary" onclick="logout()" style="width: 100%; text-align: center;">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <input type="text" class="search-box" placeholder="Search leads...">
+                    <button class="btn btn-primary" id="addLeadBtn">+ New Lead</button>
+                </div>
+            </header>
+
+            <!-- Metrics Cards -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #6366f1, #818cf8);">📊</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Total Leads</p>
+                        <h3 class="metric-value" id="totalLeads">0</h3>
+                        <p class="metric-change positive">↑ All-time total</p>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #10b981, #059669);">✨</div>
+                    <div class="metric-content">
+                        <p class="metric-label">New This Month</p>
+                        <h3 class="metric-value" id="newLeads">0</h3>
+                        <p class="metric-change positive">↑ Latest additions</p>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">🎯</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Conversion Rate</p>
+                        <h3 class="metric-value" id="conversionRate">0%</h3>
+                        <p class="metric-change positive">↑ Track progress</p>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">⏰</div>
+                    <div class="metric-content">
+                        <p class="metric-label">Follow-ups Due</p>
+                        <h3 class="metric-value" id="followupsDue">0</h3>
+                        <p class="metric-change negative">Pending actions</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Activity Section -->
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>📋 Recent Leads</h2>
+                    <a href="leads.html" class="link">View All →</a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="leads-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Date Added</th>
+                                <th>Value</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentLeadsBody">
+                            <tr class="empty-state">
+                                <td colspan="6">No leads yet. <a href="leads.html">Add your first lead</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Activity Timeline (Bottom) -->
+            <section class="activity-section">
+                <div class="section-header">
+                    <h2>🕒 Recent Activity</h2>
+                </div>
+                <div class="activity-feed" id="activityFeed">
+                    <p class="empty-state">No activities yet</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Lead Modal -->
+    <div id="leadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Lead</h2>
+                <span class="close-btn" id="closeModal">&times;</span>
+            </div>
+            <form id="leadForm">
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" id="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name *</label>
+                    <input type="text" id="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="companyName">Company</label>
+                    <input type="text" id="companyName">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phoneNumber">Phone</label>
+                    <input type="tel" id="phoneNumber">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status *</label>
+                    <select id="status" required>
+                        <option value="NEW">New</option>
+                        <option value="CONTACTED">Contacted</option>
+                        <option value="QUALIFIED">Qualified</option>
+                        <option value="PROPOSAL">Proposal</option>
+                        <option value="NEGOTIATION">Negotiation</option>
+                        <option value="CLOSED">Closed</option>
+                        <option value="LOST">Lost</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dealValue">Deal Value ($)</label>
+                    <input type="number" id="dealValue" step="0.01" min="0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+        let allLeads = [];
+
+        // Check authentication
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!authToken) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            updateUserInfo();
+            loadDashboardData();
+            setupEventListeners();
+        });
+
+        function updateUserInfo() {
+            const userInfo = document.getElementById('userInfo');
+            if (currentUser) {
+                userInfo.textContent = `${currentUser.firstName} ${currentUser.lastName}\n${currentUser.role}`;
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('addLeadBtn').addEventListener('click', openLeadModal);
+            document.getElementById('closeModal').addEventListener('click', closeLeadModal);
+            document.getElementById('cancelBtn').addEventListener('click', closeLeadModal);
+            document.getElementById('leadForm').addEventListener('submit', saveLead);
+
+            window.addEventListener('click', (e) => {
+                if (e.target.id === 'leadModal') closeLeadModal();
+            });
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load all leads
+                const response = await fetch(`${API_URL}/leads`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '../login.html';
+                        return;
+                    }
+                    throw new Error('Failed to load leads');
+                }
+
+                allLeads = await response.json();
+                updateMetrics();
+                displayRecentLeads();
+                displayActivityFeed();
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function updateMetrics() {
+            const totalLeads = allLeads.length;
+            const newLeads = allLeads.filter(l => l.status === 'NEW').length;
+            const closedLeads = allLeads.filter(l => l.status === 'CLOSED').length;
+            const conversionRate = totalLeads > 0 ? (closedLeads / totalLeads * 100).toFixed(1) : 0;
+            const followupsDue = allLeads.filter(l => 
+                l.followUpDate && new Date(l.followUpDate) <= new Date()
+            ).length;
+
+            document.getElementById('totalLeads').textContent = totalLeads;
+            document.getElementById('newLeads').textContent = newLeads;
+            document.getElementById('conversionRate').textContent = conversionRate + '%';
+            document.getElementById('followupsDue').textContent = followupsDue;
+        }
+
+        function displayRecentLeads() {
+            const tbody = document.getElementById('recentLeadsBody');
+            const recentLeads = allLeads.slice(0, 5).reverse();
+
+            if (recentLeads.length === 0) {
+                tbody.innerHTML = '<tr class="empty-state"><td colspan="6">No leads yet. <a href="leads.html">Add your first lead</a></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = recentLeads.map(lead => {
+                const statusIcon = getStatusIcon(lead.status);
+                const createdDate = new Date(lead.createdAt).toLocaleDateString();
+                
+                return `
+                    <tr>
+                        <td><strong>${lead.firstName} ${lead.lastName}</strong></td>
+                        <td>${lead.companyName || '-'}</td>
+                        <td><span class="status-badge status-${lead.status.toLowerCase()}">${statusIcon} ${lead.status}</span></td>
+                        <td>${createdDate}</td>
+                        <td>$${lead.dealValue ? lead.dealValue.toFixed(2) : '0.00'}</td>
+                        <td><a href="leads.html" class="link">View →</a></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function displayActivityFeed() {
+            const activityFeed = document.getElementById('activityFeed');
+            const recentActivities = allLeads.slice(0, 5).reverse().map(lead => {
+                const createdDate = new Date(lead.createdAt);
+                const timeAgo = getTimeAgo(createdDate);
+                const icons = ['🆕', '📞', '✅', '📄', '🤝', '🎉', '❌'];
+                const statusIndex = ['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'CLOSED', 'LOST'].indexOf(lead.status);
+                const icon = icons[statusIndex] || '📌';
+
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon">${icon}</div>
+                        <div class="activity-content">
+                            <p><strong>${lead.firstName} ${lead.lastName}</strong> - ${lead.status}</p>
+                            <p class="activity-time">${timeAgo}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (recentActivities.length === 0) {
+                activityFeed.innerHTML = '<p class="empty-state">No activities yet</p>';
+            } else {
+                activityFeed.innerHTML = recentActivities.join('');
+            }
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'NEW': '🆕',
+                'CONTACTED': '☎️',
+                'QUALIFIED': '✅',
+                'PROPOSAL': '📄',
+                'NEGOTIATION': '🤝',
+                'CLOSED': '🎉',
+                'LOST': '❌'
+            };
+            return icons[status] || '';
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        function openLeadModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Lead';
+            document.getElementById('leadForm').reset();
+            document.getElementById('leadModal').classList.add('active');
+        }
+
+        async function saveLead(e) {
+            e.preventDefault();
+
+            const leadData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                companyName: document.getElementById('companyName').value,
+                email: document.getElementById('email').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                status: document.getElementById('status').value,
+                dealValue: parseFloat(document.getElementById('dealValue').value) || 0
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/leads`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(leadData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to save lead');
+                }
+
+                closeLeadModal();
+                loadDashboardData();
+                alert('Lead created successfully!');
+
+            } catch (error) {
+                alert('Error saving lead: ' + error.message);
+            }
+        }
+
+        function closeLeadModal() {
+            document.getElementById('leadModal').classList.remove('active');
+            document.getElementById('leadForm').reset();
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('refreshToken');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html';
+        }
+    </script>
+</body>
+</html>
